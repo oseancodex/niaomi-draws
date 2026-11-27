@@ -1,4 +1,4 @@
-const CACHE_NAME = 'coloring-book-v7';
+const CACHE_NAME = 'coloring-book-v8';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
@@ -18,7 +18,7 @@ const ASSETS_TO_CACHE = [
   './icons/icon-512.png'
 ];
 
-// Resilient install: cache each asset individually so one failure doesn't break offline mode
+// Pre-cache every asset individually so one hiccup never breaks offline mode
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME).then(async (cache) => {
@@ -49,7 +49,14 @@ self.addEventListener('activate', (event) => {
   );
 });
 
-// Cache-first with ignoreSearch and guaranteed offline navigation fallback
+// Fetch with timeout so slow/captive Wi-Fi falls back cleanly to offline cache
+const fetchWithTimeout = (request, ms = 2500) => {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), ms);
+  return fetch(request, { signal: controller.signal }).finally(() => clearTimeout(timer));
+};
+
+// Network-first with offline cache fallback: updates automatically when online, works offline anywhere
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
 
@@ -57,25 +64,21 @@ self.addEventListener('fetch', (event) => {
   if (url.origin !== self.location.origin) return;
 
   event.respondWith(
-    caches.match(event.request, { ignoreSearch: true }).then((cachedResponse) => {
-      if (cachedResponse) {
-        return cachedResponse;
-      }
-
-      return fetch(event.request)
-        .then((networkResponse) => {
-          if (networkResponse && networkResponse.ok && networkResponse.type === 'basic') {
-            const copy = networkResponse.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
-          }
-          return networkResponse;
-        })
-        .catch(() => {
-          if (event.request.mode === 'navigate') {
-            return caches.match('./index.html', { ignoreSearch: true });
-          }
-          return new Response('', { status: 503, statusText: 'Offline' });
-        });
-    })
+    fetchWithTimeout(event.request)
+      .then((networkResponse) => {
+        if (networkResponse && networkResponse.ok && networkResponse.type === 'basic') {
+          const copy = networkResponse.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+        }
+        return networkResponse;
+      })
+      .catch(async () => {
+        const cached = await caches.match(event.request, { ignoreSearch: true });
+        if (cached) return cached;
+        if (event.request.mode === 'navigate') {
+          return caches.match('./index.html', { ignoreSearch: true });
+        }
+        return new Response('', { status: 503, statusText: 'Offline' });
+      })
   );
 });
