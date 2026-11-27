@@ -159,12 +159,28 @@ document.addEventListener('DOMContentLoaded', async () => {
   const celebrationTitle = document.getElementById('celebration-title');
   let celebrationTimer = null;
 
-  const danceFrame = () => {
-    canvasFrame.classList.remove('dancing');
-    void canvasFrame.offsetWidth; // restart the animation
-    canvasFrame.classList.add('dancing');
+  const DANCE_CLASSES = ['dance-stomp', 'dance-blast', 'dance-swim', 'dance-float', 'dance-groove'];
+
+  const getCelebrationTheme = (tmpl) => {
+    if (!tmpl) return 'groove';
+    const cat = (tmpl.category || '').toLowerCase();
+    const id = (tmpl.id || '').toLowerCase();
+    if (/sea|ocean|fish|turtle|whale|shark|octopus/.test(cat + ' ' + id)) return 'swim';
+    if (/space|vehicle|rocket|car|train|plane|truck|boat/.test(cat + ' ' + id)) return 'blast';
+    if (/dino|animal|puppy|kitten|bunny|elephant|bear|lion/.test(cat + ' ' + id)) return 'stomp';
+    if (/fantasy|nature|castle|unicorn|butterfly|flower|fairy/.test(cat + ' ' + id)) return 'float';
+    return 'groove';
   };
-  canvasFrame.addEventListener('animationend', () => canvasFrame.classList.remove('dancing'));
+
+  const danceFrame = (theme) => {
+    const cls = `dance-${theme || getCelebrationTheme(engine.currentTemplate)}`;
+    DANCE_CLASSES.forEach(c => canvasFrame.classList.remove(c));
+    void canvasFrame.offsetWidth; // restart the animation
+    canvasFrame.classList.add(cls);
+  };
+  canvasFrame.addEventListener('animationend', () => {
+    DANCE_CLASSES.forEach(c => canvasFrame.classList.remove(c));
+  });
 
   const hideCelebration = () => {
     clearTimeout(celebrationTimer);
@@ -177,17 +193,24 @@ document.addEventListener('DOMContentLoaded', async () => {
     engine.pageCelebrated = true;
     const tmpl = engine.currentTemplate;
     const learning = !!(tmpl && tmpl.trace);
+    const theme = getCelebrationTheme(tmpl);
     celebrationTitle.textContent = learning ? `Great job, ${ARTIST_NAME}!` : `Good job, ${ARTIST_NAME}!`;
     nextPictureBtn.textContent = learning ? 'Next ▶' : '📖 New Picture';
     celebration.classList.add('show');
-    danceFrame();
+    danceFrame(theme);
     if (window.soundManager) {
       window.soundManager.playCelebrate();
-      window.soundManager.speak(learning ? `Great job, ${ARTIST_NAME}! ${tmpl.praise || ''}` : `Good job, ${ARTIST_NAME}!`);
+      setTimeout(() => {
+        window.soundManager.speak(learning ? `Great job, ${ARTIST_NAME}! ${tmpl.praise || ''}` : `Good job, ${ARTIST_NAME}! You colored it!`);
+      }, 280);
     }
     if (window.fx) {
-      window.fx.confetti(150);
-      setTimeout(() => window.fx.confetti(90), 1300);
+      window.fx.celebrateTheme(theme);
+      window.fx.confetti(140);
+      setTimeout(() => {
+        window.fx.celebrateTheme(theme);
+        window.fx.confetti(80);
+      }, 1300);
     }
     clearTimeout(celebrationTimer);
     celebrationTimer = setTimeout(hideCelebration, 9000);
@@ -245,9 +268,13 @@ document.addEventListener('DOMContentLoaded', async () => {
   };
 
   document.getElementById('btn-dance-again').addEventListener('click', () => {
-    danceFrame();
+    const theme = getCelebrationTheme(engine.currentTemplate);
+    danceFrame(theme);
     if (window.soundManager) window.soundManager.playCelebrate();
-    if (window.fx) window.fx.confetti(120);
+    if (window.fx) {
+      window.fx.celebrateTheme(theme);
+      window.fx.confetti(120);
+    }
     clearTimeout(celebrationTimer);
     celebrationTimer = setTimeout(hideCelebration, 9000);
   });

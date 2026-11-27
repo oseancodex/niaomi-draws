@@ -110,6 +110,105 @@ class SparkleFX {
     }
   }
 
+  // Subject-aware particles so finished pictures come alive
+  celebrateTheme(theme = 'groove') {
+    if (!this.canvas) return;
+    this.fitToContainer();
+    const w = this.width;
+    const h = this.height;
+
+    if (theme === 'swim') {
+      for (let i = 0; i < 42; i++) {
+        this.add({
+          x: Math.random() * w,
+          y: h + 10 + Math.random() * 60,
+          vx: (Math.random() - 0.5) * 1.2,
+          vy: -1.6 - Math.random() * 2.2,
+          size: 5 + Math.random() * 10,
+          color: '#7CE8FF',
+          life: 1,
+          decay: 0.006,
+          spin: 0,
+          rot: 0,
+          gravity: -0.02,
+          shape: 'bubble'
+        });
+      }
+    } else if (theme === 'blast') {
+      const fire = ['#FF5E7E', '#FF9500', '#FFE066', '#FFFFFF'];
+      for (let i = 0; i < 48; i++) {
+        this.add({
+          x: w * 0.35 + Math.random() * w * 0.3,
+          y: h * 0.78 + Math.random() * 20,
+          vx: (Math.random() - 0.5) * 5,
+          vy: 2 + Math.random() * 4,
+          size: 6 + Math.random() * 8,
+          color: fire[i % fire.length],
+          life: 1,
+          decay: 0.015,
+          spin: 0.1,
+          rot: 0,
+          gravity: 0.06,
+          shape: i % 4 === 0 ? 'star' : 'flame'
+        });
+      }
+    } else if (theme === 'stomp') {
+      const love = ['#FF5E7E', '#FF9E53', '#FFD166', '#5ED67A'];
+      for (let i = 0; i < 32; i++) {
+        this.add({
+          x: w * 0.15 + Math.random() * w * 0.7,
+          y: h * 0.75 + Math.random() * 30,
+          vx: (Math.random() - 0.5) * 4,
+          vy: -2.5 - Math.random() * 3,
+          size: 7 + Math.random() * 7,
+          color: love[i % love.length],
+          life: 1,
+          decay: 0.009,
+          spin: (Math.random() - 0.5) * 0.1,
+          rot: 0,
+          gravity: 0.02,
+          shape: i % 2 === 0 ? 'heart' : 'star'
+        });
+      }
+    } else if (theme === 'float') {
+      const magic = ['#FFE066', '#C77DFF', '#7CE8FF', '#FF8FB1'];
+      for (let i = 0; i < 45; i++) {
+        this.add({
+          x: Math.random() * w,
+          y: Math.random() * h,
+          vx: (Math.random() - 0.5) * 2,
+          vy: -0.8 - Math.random() * 1.5,
+          size: 5 + Math.random() * 8,
+          color: magic[i % magic.length],
+          life: 1,
+          decay: 0.008,
+          spin: 0.2,
+          rot: Math.random() * Math.PI,
+          gravity: -0.01,
+          shape: 'star'
+        });
+      }
+    } else {
+      const notes = ['#FF5E7E', '#4FACFE', '#FFD166', '#06D6A0', '#AF52DE'];
+      for (let i = 0; i < 28; i++) {
+        this.add({
+          x: w * 0.1 + Math.random() * w * 0.8,
+          y: h * 0.85,
+          vx: (Math.random() - 0.5) * 3,
+          vy: -2.2 - Math.random() * 2.4,
+          size: 7 + Math.random() * 5,
+          color: notes[i % notes.length],
+          life: 1,
+          decay: 0.009,
+          spin: (Math.random() - 0.5) * 0.08,
+          rot: 0,
+          gravity: 0.01,
+          shape: 'note'
+        });
+      }
+    }
+  }
+
   drawStar(ctx, size) {
     ctx.beginPath();
     for (let i = 0; i < 8; i++) {
@@ -141,6 +240,34 @@ class SparkleFX {
         ctx.shadowColor = p.color;
         ctx.shadowBlur = 6;
         this.drawStar(ctx, p.size);
+      } else if (p.shape === 'bubble') {
+        ctx.strokeStyle = p.color;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(0, 0, p.size, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.fillStyle = 'rgba(255,255,255,0.65)';
+        ctx.beginPath();
+        ctx.arc(-p.size * 0.35, -p.size * 0.35, p.size * 0.25, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (p.shape === 'flame') {
+        ctx.shadowColor = p.color;
+        ctx.shadowBlur = 8;
+        ctx.beginPath();
+        ctx.arc(0, 0, p.size * 0.8, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (p.shape === 'heart') {
+        const s = p.size * 0.7;
+        ctx.beginPath();
+        ctx.moveTo(0, s * 0.4);
+        ctx.bezierCurveTo(-s, -s * 0.4, -s * 1.1, s * 0.6, 0, s * 1.2);
+        ctx.bezierCurveTo(s * 1.1, s * 0.6, s, -s * 0.4, 0, s * 0.4);
+        ctx.fill();
+      } else if (p.shape === 'note') {
+        ctx.font = `bold ${Math.round(p.size * 2.2)}px sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('♪', 0, 0);
       } else {
         ctx.fillRect(-p.size / 2, -p.size / 4, p.size, p.size / 2);
       }

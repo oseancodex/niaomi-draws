@@ -1,4 +1,4 @@
-const CACHE_NAME = 'coloring-book-v8';
+const CACHE_NAME = 'coloring-book-v9';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',

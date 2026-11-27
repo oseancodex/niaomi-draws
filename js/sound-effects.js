@@ -271,17 +271,77 @@ class SoundManager {
     this.tone(330, { type: 'sine', dur: 0.12, gain: 0.12, slideTo: 250 });
   }
 
-  // Big finish fanfare
+  // Synthesized Web Audio drums (kick, snare, hi-hat) for celebration groove
+  playDrumHit(kind, delay = 0) {
+    if (!this.ready()) return;
+    const t = this.ctx.currentTime + delay;
+
+    if (kind === 'kick') {
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(145, t);
+      osc.frequency.exponentialRampToValueAtTime(42, t + 0.16);
+      gain.gain.setValueAtTime(0.36, t);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.18);
+      osc.connect(gain);
+      gain.connect(this.ctx.destination);
+      osc.start(t);
+      osc.stop(t + 0.19);
+      return;
+    }
+
+    // Shared noise buffer for snare and hi-hat
+    const len = Math.floor(this.ctx.sampleRate * (kind === 'snare' ? 0.14 : 0.05));
+    const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+    const data = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+
+    const noise = this.ctx.createBufferSource();
+    noise.buffer = buf;
+
+    const filter = this.ctx.createBiquadFilter();
+    filter.type = kind === 'snare' ? 'bandpass' : 'highpass';
+    filter.frequency.setValueAtTime(kind === 'snare' ? 1800 : 7200, t);
+
+    const gain = this.ctx.createGain();
+    gain.gain.setValueAtTime(kind === 'snare' ? 0.18 : 0.08, t);
+    gain.gain.exponentialRampToValueAtTime(0.001, t + (kind === 'snare' ? 0.14 : 0.05));
+
+    noise.connect(filter);
+    filter.connect(gain);
+    gain.connect(this.ctx.destination);
+    noise.start(t);
+    noise.stop(t + (kind === 'snare' ? 0.14 : 0.05));
+
+    if (kind === 'snare') {
+      this.tone(190, { type: 'triangle', delay, dur: 0.09, gain: 0.12, slideTo: 110 });
+    }
+  }
+
+  playDrumBeat() {
+    const step = 0.18;
+    const pattern = [
+      ['kick', 0], ['hat', 1], ['snare', 2], ['hat', 3],
+      ['kick', 4], ['kick', 4.5], ['snare', 6], ['hat', 7],
+      ['kick', 8], ['hat', 9], ['snare', 10], ['hat', 11],
+      ['kick', 12], ['snare', 13], ['kick', 14], ['snare', 15]
+    ];
+    pattern.forEach(([kind, idx]) => this.playDrumHit(kind, idx * step));
+  }
+
+  // Big finish fanfare + drumbeat
   playCelebrate() {
     if (!this.ready()) return;
-    const melody = [[523.25, 0], [659.25, 0.14], [783.99, 0.28], [1046.5, 0.42], [783.99, 0.62], [1046.5, 0.76]];
+    this.playDrumBeat();
+    const melody = [[523.25, 0], [659.25, 0.18], [783.99, 0.36], [1046.5, 0.54], [783.99, 0.78], [1046.5, 0.96]];
     melody.forEach(([f, t]) => {
-      this.tone(f, { type: 'square', delay: t, dur: 0.22, gain: 0.06 });
-      this.tone(f, { type: 'triangle', delay: t, dur: 0.3, gain: 0.14 });
+      this.tone(f, { type: 'triangle', delay: t, dur: 0.28, gain: 0.16 });
+      this.tone(f * 1.5, { type: 'sine', delay: t, dur: 0.22, gain: 0.06 });
     });
-    [261.63, 329.63, 392].forEach(f => this.tone(f, { type: 'triangle', delay: 0.76, dur: 0.9, gain: 0.08 }));
-    this.playShimmer(0.9);
-    this.playShimmer(1.2);
+    [261.63, 329.63, 392].forEach(f => this.tone(f, { type: 'triangle', delay: 0.96, dur: 0.95, gain: 0.09 }));
+    this.playShimmer(1.1);
+    this.playShimmer(1.45);
   }
 
   // ---------------------------------------------------------------
@@ -297,10 +357,12 @@ class SoundManager {
     // Apple's joke voices sound robotic, never pick them automatically
     if (/Albert|Bad News|Bahh|Bells|Boing|Bubbles|Cellos|Good News|Jester|Organ|Superstar|Trinoids|Whisper|Wobble|Zarvox|Fred|Junior|Ralph|Grandpa|Grandma|Rocko|Eddy|Reed|Shelley|Sandy|Flo/i.test(name)) return -100;
     let score = 0;
-    if (/premium/i.test(name)) score += 8;
-    if (/enhanced|neural|natural/i.test(name)) score += 5;
-    if (/en[-_]US/i.test(v.lang)) score += 2;
-    if (/Ava|Zoe|Allison|Samantha|Susan|Nicky|Joelle|Noelle|Evelyn|Karen|Moira|Tessa|Serena|Kate|Stephanie|Martha|Catherine|Fiona|Victoria|Siri.*Female|Female/i.test(name)) score += 4;
+    if (/siri/i.test(name)) score += 12;
+    if (/premium/i.test(name)) score += 10;
+    if (/enhanced|neural|natural/i.test(name)) score += 8;
+    if (/compact/i.test(name)) score -= 5;
+    if (/en[-_]US/i.test(v.lang)) score += 3;
+    if (/Ava|Zoe|Allison|Samantha|Susan|Nicky|Joelle|Noelle|Evelyn|Karen|Moira|Tessa|Serena|Kate|Stephanie|Martha|Catherine|Fiona|Victoria|Female/i.test(name)) score += 4;
     if (v.localService) score += 1;
     return score;
   }
@@ -330,8 +392,8 @@ class SoundManager {
         say.voice = voice;
         say.lang = voice.lang;
       }
-      say.rate = 1.0;
-      say.pitch = 1.1;
+      say.rate = 0.94;
+      say.pitch = 1.04;
       say.volume = 1;
       window.speechSynthesis.speak(say);
     } catch (err) {
