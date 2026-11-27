@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Niaomi Draws</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  
+  <!-- Apple iOS / iPadOS PWA Directives -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Niaomi Draws">
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/icon-180.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+  <link rel="manifest" href="./manifest.json">
+
+  <!-- Styles -->
+  <link rel="stylesheet" href="./css/styles.css">
+</head>
+<body>
+  <div id="app-container">
+    <!-- Top Navigation Bar -->
+    <header id="top-bar">
+      <div class="brand-section">
+        <img src="./icons/icon.svg" alt="App Icon" class="app-icon">
+        <span class="brand-title">Niaomi Draws</span>
+      </div>
+
+      <div class="nav-group">
+        <button id="btn-templates" class="pill-btn" title="Choose a coloring template">
+          <span>📖</span><span class="btn-text">Templates</span>
+        </button>
+        <button id="btn-learn" class="pill-btn" title="Practice letters, numbers, shapes and more">
+          <span>🎓</span><span class="btn-text">Learn</span>
+        </button>
+        <button id="btn-sketchbook" class="pill-btn" title="Open saved drawings">
+          <span>🎨</span><span class="btn-text">Sketchbook</span>
+        </button>
+        <label for="photo-file-input" class="pill-btn" title="Convert your photo into a coloring page" style="cursor: pointer;">
+          <span>📷</span><span class="btn-text">Photo Page</span>
+          <input type="file" id="photo-file-input" accept="image/*" style="display: none;">
+        </label>
+      </div>
+
+      <div class="nav-group">
+        <button id="btn-undo" class="pill-btn icon-only" title="Undo">↩️</button>
+        <button id="btn-redo" class="pill-btn icon-only" title="Redo">↪️</button>
+        <button id="btn-clear" class="pill-btn icon-only" title="Clear page">🗑️</button>
+        <button id="btn-pencil-mode" class="pill-btn icon-only" title="Pencil Only Mode (Palm Rejection)">✏️</button>
+        <button id="btn-sound" class="pill-btn icon-only active" title="Sound Effects">🔊</button>
+        <button id="btn-voice" class="pill-btn icon-only" title="Choose the talking voice">🗣️</button>
+        <button id="btn-share" class="pill-btn primary" title="Save or share your artwork">
+          <span>💾</span><span class="btn-text">Save</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Center Workspace Stage -->
+    <main id="workspace">
+      <!-- Left Drawing Tools -->
+      <aside id="tools-panel">
+        <button class="tool-btn active" data-tool="crayon" title="Crayon">
+          <span class="tool-icon">🖍️</span>
+          <span class="tool-label">Crayon</span>
+        </button>
+        <button class="tool-btn" data-tool="brush" title="Paintbrush">
+          <span class="tool-icon">🖌️</span>
+          <span class="tool-label">Paint</span>
+        </button>
+        <button class="tool-btn" data-tool="marker" title="Marker">
+          <span class="tool-icon">🖊️</span>
+          <span class="tool-label">Marker</span>
+        </button>
+        <button class="tool-btn" data-tool="pencil" title="Pencil">
+          <span class="tool-icon">✏️</span>
+          <span class="tool-label">Pencil</span>
+        </button>
+        <button class="tool-btn" data-tool="rainbow" title="Rainbow Magic">
+          <span class="tool-icon">🌈</span>
+          <span class="tool-label">Rainbow</span>
+        </button>
+        <button class="tool-btn" data-tool="neon" title="Neon Glow">
+          <span class="tool-icon">✨</span>
+          <span class="tool-label">Glow</span>
+        </button>
+        <button class="tool-btn" data-tool="bucket" title="Fill: tap a piece to paint it your color">
+          <span class="tool-icon">🪣</span>
+          <span class="tool-label">Fill</span>
+        </button>
+        <button class="tool-btn magic-tool" data-tool="magic" title="Magic: tap a piece to color it the real color">
+          <span class="tool-icon">🪄</span>
+          <span class="tool-label">Magic</span>
+        </button>
+        <button class="tool-btn" data-tool="eraser" title="Eraser">
+          <span class="tool-icon">🧹</span>
+          <span class="tool-label">Eraser</span>
+        </button>
+      </aside>
+
+      <!-- Center Canvas Frame -->
+      <section id="canvas-stage">
+        <div id="canvas-frame"></div>
+        <div id="learn-bar" class="learn-bar">
+          <button id="btn-learn-prev" class="pill-btn icon-only" title="Previous">◀</button>
+          <button id="btn-learn-say" class="pill-btn icon-only" title="Hear it again">🔊</button>
+          <button id="btn-learn-next" class="pill-btn icon-only" title="Next">▶</button>
+        </div>
+      </section>
+
+      <!-- Right Colors & Brush Size -->
+      <aside id="right-controls">
+        <div class="color-swatches">
+          <div class="swatch selected" data-color="#FF3B30" style="background-color: #FF3B30;"></div>
+          <div class="swatch" data-color="#FF9500" style="background-color: #FF9500;"></div>
+          <div class="swatch" data-color="#FFCC00" style="background-color: #FFCC00;"></div>
+          <div class="swatch" data-color="#34C759" style="background-color: #34C759;"></div>
+          <div class="swatch" data-color="#00C7BE" style="background-color: #00C7BE;"></div>
+          <div class="swatch" data-color="#32ADE6" style="background-color: #32ADE6;"></div>
+          <div class="swatch" data-color="#007AFF" style="background-color: #007AFF;"></div>
+          <div class="swatch" data-color="#AF52DE" style="background-color: #AF52DE;"></div>
+          <div class="swatch" data-color="#FF2D55" style="background-color: #FF2D55;"></div>
+          <div class="swatch" data-color="#A2845E" style="background-color: #A2845E;"></div>
+          <div class="swatch" data-color="#1C1C1E" style="background-color: #1C1C1E;"></div>
+          <div class="swatch" data-color="#FFFFFF" style="background-color: #FFFFFF;"></div>
+        </div>
+
+        <button class="custom-color-btn" title="Pick any color">
+          <input type="color" id="custom-color-input" value="#FF3B30">
+        </button>
+
+        <div class="size-control">
+          <div class="size-preview-bubble">
+            <div id="size-dot" class="size-dot" style="width: 20px; height: 20px; background: #FF3B30;"></div>
+          </div>
+          <div class="slider-vertical-container">
+            <input type="range" id="brush-size-slider" min="6" max="64" value="24" class="slider-vertical" orient="vertical">
+          </div>
+        </div>
+      </aside>
+    </main>
+
+    <!-- Templates Modal -->
+    <div id="modal-templates" class="modal-overlay">
+      <div class="modal-box modal-box-wide">
+        <div class="modal-header">
+          <h2 class="modal-title">Pick a Page</h2>
+          <button id="btn-close-templates" class="close-btn">✕</button>
+        </div>
+        <div id="template-tabs" class="template-tabs" role="tablist" aria-label="Template categories"></div>
+        <div class="modal-body">
+          <div id="template-grid" class="template-grid"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sketchbook Portfolio Modal -->
+    <div id="modal-sketchbook" class="modal-overlay">
+      <div class="modal-box">
+        <div class="modal-header">
+          <h2 class="modal-title">My Sketchbook</h2>
+          <button id="btn-close-sketchbook" class="close-btn">✕</button>
+        </div>
+        <div class="modal-body">
+          <div id="gallery-grid" class="gallery-grid"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Photo Outline Converter Modal -->
+    <div id="modal-photo-converter" class="modal-overlay">
+      <div class="modal-box">
+        <div class="modal-header">
+          <h2 class="modal-title">Photo to Coloring Page</h2>
+          <button id="btn-close-photo" class="close-btn">✕</button>
+        </div>
+        <div class="modal-body">
+          <div class="photo-converter-preview">
+            <div class="preview-box">
+              <span style="font-weight: 700; font-size: 0.85rem;">Original Photo</span>
+              <img id="photo-original-preview" alt="Original Photo">
+            </div>
+            <div style="font-size: 1.8rem; color: var(--primary-color);">➔</div>
+            <div class="preview-box">
+              <span style="font-weight: 700; font-size: 0.85rem;">Coloring Outline</span>
+              <canvas id="photo-converted-preview"></canvas>
+            </div>
+          </div>
+          <button id="btn-start-photo-coloring" class="pill-btn primary" style="width: 100%; height: 50px; font-size: 1.1rem; justify-content: center; margin-top: 10px;">
+            Start Coloring! 🎨
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Voice Picker Modal -->
+    <div id="modal-voice" class="modal-overlay">
+      <div class="modal-box" style="max-width: 480px;">
+        <div class="modal-header">
+          <h2 class="modal-title">Talking Voice</h2>
+          <button id="btn-close-voice" class="close-btn">✕</button>
+        </div>
+        <div class="modal-body">
+          <p class="voice-help">⭐ voices sound the most natural. More voices can be downloaded on the iPad in Settings → Accessibility → Spoken Content → Voices → English.</p>
+          <div id="voice-list" class="voice-list"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Clear Confirmation Modal -->
+    <div id="modal-clear" class="modal-overlay">
+      <div class="modal-box" style="max-width: 420px; text-align: center;">
+        <div class="modal-header" style="justify-content: center;">
+          <h2 class="modal-title">Start Over?</h2>
+        </div>
+        <div class="modal-body" style="align-items: center; gap: 20px;">
+          <p style="font-size: 1.1rem; color: var(--text-muted);">This will clear your colors on this page so you can color it again!</p>
+          <div style="display: flex; gap: 12px; width: 100%;">
+            <button id="btn-cancel-clear" class="pill-btn" style="flex: 1; justify-content: center;">Keep Drawing</button>
+            <button id="btn-confirm-clear" class="pill-btn primary" style="flex: 1; justify-content: center;">Clear Page</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Finished Picture Celebration -->
+  <div id="celebration" class="celebration" aria-live="polite">
+    <div class="celebration-card">
+      <div class="celebration-stars">🌟 🎉 🌟</div>
+      <h2 id="celebration-title" class="celebration-title">Good job, Niaomi!</h2>
+      <div class="celebration-actions">
+        <button id="btn-dance-again" class="pill-btn">💃 Dance Again</button>
+        <button id="btn-next-picture" class="pill-btn primary">📖 New Picture</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="./js/sound-effects.js"></script>
+  <script src="./js/portfolio-db.js"></script>
+  <script src="./js/templates.js"></script>
+  <script src="./js/hershey-font.js"></script>
+  <script src="./js/learning.js"></script>
+  <script src="./js/effects.js"></script>
+  <script src="./js/canvas-engine.js"></script>
+  <script src="./js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFE873"/>
+      <stop offset="50%" stop-color="#FF9E53"/>
+      <stop offset="100%" stop-color="#FF5277"/>
+    </linearGradient>
+    <linearGradient id="brushGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#4FACFE"/>
+      <stop offset="100%" stop-color="#00F2FE"/>
+    </linearGradient>
+    <filter id="shadow" x="-10%" y="-10%" width="130%" height="130%">
+      <feDropShadow dx="0" dy="12" stdDeviation="16" flood-color="#7A2200" flood-opacity="0.25"/>
+    </filter>
+  </defs>
+  
+  <!-- App Icon Background -->
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  
+  <!-- Sketchbook Page -->
+  <g filter="url(#shadow)">
+    <rect x="76" y="86" width="360" height="340" rx="36" fill="#FFFFFF"/>
+    <path d="M76 136 Q 256 120 436 136" stroke="#F0F0F0" stroke-width="3" fill="none"/>
+    <!-- Cute Dinosaur / Star Line Art on Page -->
+    <path d="M 256 170 L 275 220 L 330 224 L 288 260 L 302 312 L 256 284 L 210 312 L 224 260 L 182 224 L 237 220 Z" 
+          fill="#FFE066" stroke="#2C3437" stroke-width="12" stroke-linejoin="round" stroke-linecap="round"/>
+    <circle cx="240" cy="245" r="5" fill="#2C3437"/>
+    <circle cx="272" cy="245" r="5" fill="#2C3437"/>
+    <path d="M 248 260 Q 256 268 264 260" stroke="#2C3437" stroke-width="4" stroke-linecap="round" fill="none"/>
+  </g>
+
+  <!-- Paint Splatters -->
+  <circle cx="120" cy="140" r="18" fill="#FF5277"/>
+  <circle cx="390" cy="150" r="14" fill="#4FACFE"/>
+  <circle cx="380" cy="380" r="20" fill="#43E97B"/>
+  <circle cx="130" cy="370" r="16" fill="#FA709A"/>
+
+  <!-- Stylized Crayon / Pencil floating across -->
+  <g transform="translate(320, 220) rotate(-40)" filter="url(#shadow)">
+    <rect x="0" y="0" width="46" height="180" rx="10" fill="#FF4B4B"/>
+    <rect x="0" y="40" width="46" height="90" fill="#FFEAA7"/>
+    <!-- Crayon wrapper band -->
+    <rect x="0" y="60" width="46" height="50" fill="#2D3436"/>
+    <circle cx="23" cy="85" r="12" fill="#FFEAA7"/>
+    <!-- Tip -->
+    <polygon points="0,180 46,180 23,225" fill="#FF4B4B"/>
+  </g>
+</svg>
